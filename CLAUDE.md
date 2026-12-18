@@ -18,7 +18,8 @@ The owner checks the site on their phone and asks Claude (from any device) for c
 ## Changing the tracker
 
 1. `git pull --rebase` first. The sales bot commits to `main` all day.
-2. Edit `index.html`, then commit and push to `main`. The site updates about a minute later. Pages already open
+2. Edit `index.html`, then commit and push to `main` (if this session may only push a branch, open a pull request and tell
+   the owner to merge it; the site only changes once it is on `main`). The site updates about a minute later. Pages already open
    reload by themselves when `savedAt` changes.
 
 The data is JSON inside `<script type="application/json" id="state">{"v":1,"savedAt":…}</script>`.
