@@ -13,7 +13,7 @@ The owner checks the site on their phone and asks Claude (from any device) for c
 - `img/`: product photos. `PHOTO` in index.html maps product id → photo file.
 - `watcher/check.js`: the ONE-POS sales check (see below). `watcher/settings.json`: its settings.
   `watcher/state.json`: which sales were already alerted today. The workflow writes this file; don't edit it by hand.
-- `.github/workflows/sales.yml`: runs the check on GitHub's servers every 5 minutes, 12:00–20:00 Hong Kong time.
+- `.github/workflows/sales.yml`: runs the check on GitHub's servers every minute, 12:00–20:00 Hong Kong time (`watcher/cycle.sh` is one check).
 
 ## Changing the tracker
 

@@ -1,4 +1,4 @@
-// Fire Pulls sales check, run by GitHub Actions (.github/workflows/sales.yml) every few minutes.
+// Fire Pulls sales check, run by GitHub Actions (.github/workflows/sales.yml) every minute via watcher/cycle.sh.
 // No PC needed. One run:
 //   1. signs in to The Giant Box (ONE-POS) and reads every sale since allTimeFrom
 //   2. adds sales the tracker does not have yet to index.html (matched by their ONE-POS key, "pos")
