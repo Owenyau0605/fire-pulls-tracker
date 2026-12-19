@@ -3,24 +3,30 @@ name: Sales check
 # Checks The Giant Box (ONE-POS) for new sales every minute, adds them to the tracker website and sends phone alerts.
 # Runs on GitHub's servers, so no PC needs to be on. Code: watcher/check.js and watcher/cycle.sh
 #
-# A run that starts before 16:00 Hong Kong time keeps checking every minute until 16:00; one that starts
-# between 16:00 and 20:00 keeps going until 20:00 (GitHub stops any run after 6 hours, so the day is split in two).
-# The extra 15-minute starts are a backup in case GitHub starts a run late: while a run is going they just wait
-# (only one waits, newer ones replace it) and then carry on from where the last one stopped.
+# GitHub often starts scheduled runs hours late or skips them (on 19 Dec no run started all afternoon), so:
+#   - starts are spread from 06:07 to 20:52 Hong Kong time; a run that starts early waits for 12:00
+#   - once a run is going it checks every minute and starts the next run itself (watcher/loop.sh),
+#     so one start any time from 06:00 covers the whole day
+# While a run is going, the other scheduled starts just wait (only one waits, newer ones replace it).
 on:
   schedule:
-    - cron: '*/15 4-11 * * *'  # 12:00-19:45 Hong Kong time (UTC+8)
-    - cron: '30 12 * * *'      # 20:30 Hong Kong time, one last check for sales made at closing
+    - cron: '7,22,37,52 22,23 * * *'  # 06:07-07:52 Hong Kong time (UTC+8)
+    - cron: '7,22,37,52 0-12 * * *'   # 08:07-20:52 Hong Kong time
   workflow_dispatch:           # "Run workflow" button: check once right now
     inputs:
       test_alert:
         description: Also send a test alert to the phone
         type: boolean
         default: false
+      keep_going:
+        description: Keep checking every minute until closing (the bot uses this to start its next run)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
   pages: write
+  actions: write   # lets a run start the next one
 
 concurrency:
   group: sales-check
@@ -29,7 +35,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 345
     env:
       TZ: Asia/Hong_Kong
       ONEPOS_EMAIL: ${{ secrets.ONEPOS_EMAIL }}
@@ -46,20 +52,13 @@ jobs:
         run: |
           git config user.name "Fire Pulls sales bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          cp watcher/cycle.sh "$RUNNER_TEMP/cycle.sh"   # keep a copy: each check resets the folder to the latest main
-          h=$(date +%H)
-          if [ "${{ github.event_name }}" = workflow_dispatch ] || [ "$h" -ge 20 ] || [ "$h" -lt 12 ]; then
-            bash "$RUNNER_TEMP/cycle.sh"; exit 0
+          # keep copies: each check resets the folder to the latest main
+          cp watcher/cycle.sh watcher/loop.sh "$RUNNER_TEMP/"
+          if [ "${{ github.event_name }}" = workflow_dispatch ] && [ "${{ inputs.keep_going }}" != true ]; then
+            bash "$RUNNER_TEMP/loop.sh" once
+          else
+            bash "$RUNNER_TEMP/loop.sh"
           fi
-          if [ "$h" -lt 16 ]; then end=16; else end=20; fi
-          stop=$(date -d "today $end:00" +%s)
-          while [ "$(date +%s)" -lt "$stop" ]; do
-            started=$(date +%s)
-            bash "$RUNNER_TEMP/cycle.sh" || echo "This check failed, trying again next minute."
-            wait=$(( 60 - ($(date +%s) - started) ))
-            if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
-          done
-          echo "Done until the next run."
 
       - name: Send a test alert
         if: inputs.test_alert
