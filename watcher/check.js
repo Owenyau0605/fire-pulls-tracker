@@ -237,10 +237,17 @@ async function ntfy(a) {
 async function main() {
   const arg = process.argv[2];
   if (arg === '--notify') {
-    let alerts = [];
-    try { alerts = JSON.parse(fs.readFileSync(path.join(OUT, 'alert.json'), 'utf8')); } catch {}
-    for (const a of alerts) { await ntfy(a); console.log('Sent: ' + a.title); }
-    if (!alerts.length) console.log('Nothing to send.');
+    // Alerts that could not be sent stay in unsent.json and are tried again at the next check (a minute later).
+    const read = f => { try { return JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')); } catch { return []; } };
+    const queue = [...read('unsent.json'), ...read('alert.json')], unsent = [];
+    fs.mkdirSync(OUT, { recursive: true });
+    for (const a of queue) {
+      try { await ntfy(a); console.log('Sent: ' + a.title); }
+      catch (e) { unsent.push(a); console.log(`Alert not sent, will try again: ${a.title} (${e.message})`); }
+    }
+    fs.writeFileSync(path.join(OUT, 'alert.json'), '[]');
+    fs.writeFileSync(path.join(OUT, 'unsent.json'), JSON.stringify(unsent));
+    if (!queue.length) console.log('Nothing to send.');
     return;
   }
   if (arg === '--test') { await ntfy({ title: 'Fire Pulls sales alerts', body: 'Test message: cloud alerts are working.', tags: 'white_check_mark' }); console.log('Test sent.'); return; }
