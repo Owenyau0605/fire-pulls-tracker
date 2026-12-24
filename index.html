@@ -79,7 +79,8 @@ textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;border-rad
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hk=n=>(n<0?'−':'')+'HK$'+Math.abs(Math.round(n)).toLocaleString('en-US');
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hkNow=()=>new Date(Date.now()+(480+new Date().getTimezoneOffset())*6e4);
+const today=()=>{const d=hkNow();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const mName=k=>{const [y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleString('en-US',{month:'short',year:'numeric'})};
 const uid=()=>'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const PHOTO={m4:'img/m4.webp',m6a:'img/m6a.jpg',m6ap:'img/m6ap.jpg',sv4a:'img/sv4a.webp',sv8a:'img/sv8a.jpg',s12a:'img/s12a.jpg',m2a:'img/m2a.jpg',delta:'img/delta.webp'};
@@ -181,7 +182,7 @@ function drawDaily(){const el=$('#dchart');if(!el||!el.isConnected||!dm)return;c
   const D=daily(dm),n=D.length,sm=W<520,L=sm?42:56,R=6,B=24,th=22,gp=14,iw=W-L-R,sl=iw/n,bw=Math.max(3,sl*.7),td=today(),lab=sl>=30,hd=16;
   const sh=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1000?s+'$'+(a/1000).toFixed(a%1000?1:0)+'k':s+'$'+Math.round(a)};
   const PN=[{k:'packs',name:'Items sold',c:'var(--blue)',f:.32,m:v=>String(v)},{k:'rev',name:'Revenue',c:'#d9b35a',f:.36,m:sh},{k:'pf',name:'Profit',c:'var(--good)',f:.32,m:sh}];
-  const nw=new Date(),yd=new Date(nw);yd.setDate(yd.getDate()-1);const cut=nw.getHours()>=20?td:yd.getFullYear()+'-'+String(yd.getMonth()+1).padStart(2,'0')+'-'+String(yd.getDate()).padStart(2,'0'),CD=D.filter(d=>d.k>=S.start&&d.k<=cut),AVG=k=>CD.length?CD.reduce((a,d)=>a+d[k],0)/CD.length:null;
+  const nw=hkNow(),yd=new Date(nw);yd.setDate(yd.getDate()-1);const cut=nw.getHours()>=20?td:yd.getFullYear()+'-'+String(yd.getMonth()+1).padStart(2,'0')+'-'+String(yd.getDate()).padStart(2,'0'),CD=D.filter(d=>d.k>=S.start&&d.k<=cut),AVG=k=>CD.length?CD.reduce((a,d)=>a+d[k],0)/CD.length:null;
   const av=H-B-PN.length*th-(PN.length-1)*gp,every=sl>=20?1:sl>=11?2:5;let y=0,g='';
   const mv=D.flatMap(d=>[d.rev,d.pf]),MX0=Math.max(50,...mv),MN0=Math.min(0,...mv),MST=(()=>{const r=(MX0-MN0)/8,pw=10**Math.floor(Math.log10(r));return Math.max(100,[1,2,5,10].map(f=>f*pw).find(v=>v>=r))})();
   PN.forEach(p=>{const top=y+th,h=Math.round(av*p.f),bot=top+h,vs=D.map(d=>d[p.k]),mo=p.k!=='packs',mx0=Math.max(mo?50:1,...vs),mn0=Math.min(0,...vs),st=mo?MST:(()=>{const r=(mx0-mn0)/5,pw=10**Math.floor(Math.log10(r));return Math.max(1,[1,2,5,10].map(f=>f*pw).find(v=>v>=r))})(),mx=Math.ceil(mx0/st-1e-9)*st,mn=Math.floor(mn0/st+1e-9)*st,lo=mn<0?hd:0,S=v=>bot-lo-(v-mn)/((mx-mn)||1)*(h-hd-lo),showLab=p.k==='packs'?sl>=12:lab;p.top=top;p.bot=bot;
