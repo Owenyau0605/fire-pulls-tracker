@@ -123,13 +123,13 @@ const isToday = s => { const t = saleTime(s.when); return t && isoDay(t) === iso
 const STATE_RE = /(<script type="application\/json" id="state">)([\s\S]*?)(<\/script>)/;
 
 // Item name -> tracker product id. settings.json "map" first (exact name), then the first word of the name.
-// A set on the shelf as both boxes and loose packs uses ids like "m6a" (box) and "m6ap" (pack):
+// A set on the shelf as both boxes and loose packs uses two ids: "m6a" (box) + "m6ap" (pack), or "m2a" (pack) + "m2ab" (box):
 // "box"/"pack" in the name decides, otherwise the price per item picks the closer one.
 function productFor(item, products, map, each) {
   const want = item.trim().toLowerCase();
-  for (const [name, pid] of Object.entries(map || {})) if (name.trim().toLowerCase() === want) return pid;
-  const first = want.split(/\s+/)[0];
-  const opts = products.filter(p => [first, first + 'p'].includes(p.id.toLowerCase()));
+  let first = want.split(/\s+/)[0];
+  for (const [name, pid] of Object.entries(map || {})) if (name.trim().toLowerCase() === want) first = pid.toLowerCase();
+  const opts = products.filter(p => [first, first + 'p', first + 'b'].includes(p.id.toLowerCase()));
   if (opts.length < 2) return opts[0] ? opts[0].id : null;
   const box = opts.find(p => p.unit === 'box'), pack = opts.find(p => p.unit !== 'box');
   if (box && pack) {
