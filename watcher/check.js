@@ -69,7 +69,10 @@ async function login() {
 
 // Rows: when (M/D/YYYY h:mm:ss AM), item, id, qty, price, total. Cash-outs ("Refund 退款", minus total) are skipped:
 // they are money taken out of the shop, not sales, and the HK$5 cash-out fee is ignored on purpose.
+// Their total goes in cashedOut, which only splits the tracker's cash into bank and ONE-POS.
+let cashedOut = 0;
 function parseSales(html) {
+  cashedOut = 0;
   const clean = s => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
   const rows = [];
@@ -78,7 +81,7 @@ function parseSales(html) {
     if (c.length >= 7 && /^\d{1,2}\/\d{1,2}\/\d{4} /.test(c[0])) {
       const num = s => Number(s.replace(/[^0-9.\-]/g, '')) || 0;
       const r = { when: c[0], item: c[2], id: c[3], qty: num(c[4]), price: num(c[5]), total: num(c[6]) };
-      if (r.total <= 0 || /refund|退款/i.test(r.item)) continue;
+      if (r.total <= 0 || /refund|退款/i.test(r.item)) { cashedOut -= r.total; continue; }
       rows.push(r);
     }
   }
@@ -206,7 +209,10 @@ async function check() {
       packs: s.qty, amount: s.total, note: 'Giant Box POS', pos: s.key });
     added.push(s);
   });
-  if (added.length) {
+  // Only ever goes up, so a half-loaded page can't wipe it.
+  const newCashOut = all.length > 0 && cashedOut > (data.cashedOut || 0);
+  if (newCashOut) data.cashedOut = cashedOut;
+  if (added.length || newCashOut) {
     // savedAt must stay right after "v":1 : open pages look for it to know a newer version is out.
     const { v, savedAt, ...rest } = data;
     const json = JSON.stringify({ v, savedAt: Date.now(), ...rest }).replace(/</g, '\\u003c');
@@ -222,7 +228,7 @@ async function check() {
 
   const what = added.map(s => `${s.item} x${s.qty} ${s.total}`).join(', ');
   console.log(`${all.length} sales in ONE-POS, ${fresh.length} new today, ${added.length} added to the website${unknown.length ? `, ${unknown.length} unknown` : ''}.`);
-  writeOut(alerts, added.length ? 'Sale: ' + what : 'Sales check');
+  writeOut(alerts, added.length ? 'Sale: ' + what : newCashOut ? 'Cash-out' : 'Sales check');
 }
 
 async function ntfy(a) {

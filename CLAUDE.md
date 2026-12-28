@@ -29,6 +29,9 @@ small Node script, not by hand: it is one long line.
 
 Data shape:
 - `budget` 5000, `start` "2026-12-01", `rent` 640 a month (mini-box rent).
+- `cashedOut`: total taken out of ONE-POS so far. The bot updates it. It only splits the Cash box: ONE-POS = all sales −
+  `cashedOut`, bank = cash − ONE-POS + `bankExtra`. It never changes cash or profit.
+- `bankExtra` 5: HK$5 of the owner's own money sitting in the business bank (checked against the real balance on Dec 28).
 - `products`: `{id, name, lang, ppb (packs per box), price (selling price per pack or per box), unit?: "box"}`.
   Sealed boxes sold whole have `unit:"box"` and `ppb:1`. One set can be sold both ways: `m6a` (box) and `m6ap`
   (packs from an opened box), or `m2a` (packs) and `m2ab` (box).
@@ -43,7 +46,7 @@ full-name map that appears twice (search for `M6a 30th Celebration`). If its ONE
 the product id, also add it to `map` in `watcher/settings.json`.
 
 Rules the owner asked for:
-- Cash-outs ("Refund 退款" rows with a minus total) and the shop's HK$5 cash-out fee never count anywhere.
+- Cash-outs ("Refund 退款" rows with a minus total) and the shop's HK$5 cash-out fee never count in cash, sales or profit.
 - All sales are labelled "Giant Box POS".
 - The page is view-only. No edit buttons, product settings or delete buttons; the owner asks Claude instead.
 - Theme is black and gold. The day chart and stock shelf stay on white panels.
