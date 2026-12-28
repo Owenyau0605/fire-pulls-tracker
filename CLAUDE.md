@@ -32,7 +32,8 @@ Data shape:
 - `products`: `{id, name, lang, ppb (packs per box), price (selling price per pack or per box), unit?: "box"}`.
   Sealed boxes sold whole have `unit:"box"` and `ppb:1`. One set can be sold both ways: `m6a` (box) and `m6ap`
   (packs from an opened box).
-- `tx` buy: `{id, date, type:"buy", pid, boxes, amount (HK$ paid), ord (order number), stocked (date put on the shelf), pending?: true (ordered, not arrived), note?}`.
+- `tx` buy: `{id, date, type:"buy", pid, boxes, amount (HK$ paid), ord (order number), stocked (date put on the shelf), pending?: true (ordered, not arrived), price? (selling price at the time, when the product's price has changed since), note?}`.
+  Sales use up the oldest buy of a product first, and each sale's profit uses that buy's cost.
   Buys with the same `ord` show together as "Order N" on the stock shelf.
 - `tx` sale: `{id, date, type:"sale", pid, packs (quantity), amount, note:"Giant Box POS", pos?}`. `pos` is the
   ONE-POS sale key the bot uses to avoid adding a sale twice. Never change or reuse it.
