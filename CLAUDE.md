@@ -29,6 +29,8 @@ small Node script, not by hand: it is one long line.
 
 Data shape:
 - `budget` 5000, `start` "2026-12-01", `rent` 640 a month (mini-box rent).
+- `rentPaid`: `{"2026-12":"2026-12-01"}`, rent month → date paid. Rent is never taken off automatically: add a month only
+  when the owner says they paid it.
 - `cashedOut`: total taken out of ONE-POS so far. The bot updates it. It only splits the Cash box: ONE-POS = all sales −
   `cashedOut`, bank = cash − ONE-POS + `bankExtra`. It never changes cash or profit.
 - `bankExtra` 5: HK$5 of the owner's own money sitting in the business bank (checked against the real balance on Dec 28).
