@@ -130,6 +130,12 @@ const STATE_RE = /(<script type="application\/json" id="state">)([\s\S]*?)(<\/sc
 // "box"/"pack" in the name decides, otherwise the price per item picks the closer one.
 function productFor(item, products, map, each) {
   const want = item.trim().toLowerCase();
+  const words = want.split(/[\s\-_\/()]+/).filter(Boolean);
+  // Single cards: "AR Raw", "Raw AR" or just "AR".
+  if (words.includes('raw')) {
+    const card = products.find(p => p.unit === 'card' && words.includes(p.id.toLowerCase()));
+    return card ? card.id : null;
+  }
   let first = want.split(/\s+/)[0];
   for (const [name, pid] of Object.entries(map || {})) if (name.trim().toLowerCase() === want) first = pid.toLowerCase();
   const opts = products.filter(p => [first, first + 'p', first + 'b'].includes(p.id.toLowerCase()));

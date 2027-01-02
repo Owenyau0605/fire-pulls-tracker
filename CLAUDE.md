@@ -37,6 +37,8 @@ Data shape:
 - `products`: `{id, name, lang, ppb (packs per box), price (selling price per pack or per box), unit?: "box"}`.
   Sealed boxes sold whole have `unit:"box"` and `ppb:1`. One set can be sold both ways: `m6a` (box) and `m6ap`
   (packs from an opened box), or `m2a` (packs) and `m2ab` (box).
+  Raw single cards have `unit:"card"`, `ppb:1`, a name ending in " Raw" (`ar` = "AR Raw") and no photo; a buy's `boxes` is
+  then the number of cards. ONE-POS names with "raw" plus the id ("AR Raw", "Raw AR") match them.
 - `tx` buy: `{id, date, type:"buy", pid, boxes, amount (HK$ paid), ord (order number), stocked (date put on the shelf), pending?: true (ordered, not arrived), price? (selling price at the time, when the product's price has changed since), note?}`.
   Sales use up the oldest buy of a product first, and each sale's profit uses that buy's cost.
   Buys with the same `ord` show together as "Order N" on the stock shelf.
